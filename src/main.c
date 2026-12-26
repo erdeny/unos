@@ -1,4 +1,4 @@
-#include "kernel.h"
+#include "scheduler.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -35,53 +35,60 @@ static uint32_t millis(void) {
 	return ticks;
 }
 
-static void task_led(void) {
-	static uint32_t last_toggle = 0;
-	static uint8_t led_state = 0;
+void task_led1(void) {
 
-	uint32_t now = millis();
+	for (;;) {
+		static uint32_t last_toggle = 0;
+		static uint8_t led_state = 0;
 
-	if ((now - last_toggle) >= 500U) {
-		last_toggle = now;
-		led_state ^= 1U;
+		uint32_t now = millis();
 
-		if (led_state)
-			PORTB |= (1 << PB5);
-		else
-			PORTB &= ~(1 << PB5);
+		if ((now - last_toggle) >= 500U) {
+			last_toggle = now;
+			led_state ^= 1U;
+
+			if (led_state)
+				PORTB |= (1 << PB5);
+			else
+				PORTB &= ~(1 << PB5);
+		}
+		yield();
 	}
 }
 
-static void task_counter(void) {
-	static uint32_t last_update = 0;
-	uint32_t now = millis();
+void task_led2(void) {
 
-	if ((now - last_update) >= 100U) {
-		last_update = now;
-		counter_100ms++;
+	for (;;) {
+		static uint32_t last_toggle = 0;
+		static uint8_t led_state = 0;
+
+		uint32_t now = millis();
+
+		if ((now - last_toggle) >= 750U) {
+			last_toggle = now;
+			led_state ^= 1U;
+
+			if (led_state)
+				PORTB |= (1 << PB4);
+			else
+				PORTB &= ~(1 << PB4);
+		}
+		yield();
 	}
 }
+
 
 int main(void) {
-	DDRB |= (1 << DDB5);
-	PORTB &= ~(1 << PORTB5);
-
+	DDRB |= (1 << DDB5) | (1 << DDB4);
 	timer1_init();
-	kernel_init();
 
-	if (!kernel_add_task(task_led)) {
-		while (1) {
-		}
-	}
-
-	if (!kernel_add_task(task_counter)) {
-		while (1) {
-		}
-	}
-
+	scheduler_init();
 	sei();
+	scheduler_add_task(task_led1);
+	scheduler_add_task(task_led2);
 
-	while (1) {
-		kernel_run_once();
+	scheduler_start();
+
+	for (;;) {
 	}
 }

@@ -11,7 +11,8 @@ BAUD = 115200
 CFLAGS = -mmcu=$(MCU) -DF_CPU=$(F_CPU) -Iinclude -std=gnu11 -Os -Wall -Wextra -ffunction-sections -fdata-sections
 LDFLAGS = -mmcu=$(MCU) -Wl,--gc-sections
 
-SOURCES = src/main.c src/kernel.c
+SOURCES = src/main.c src/scheduler.c src/context.S src/task.c
+INCLUDE = include/scheduler.h include/task.h include/context.h
 
 .PHONY: all flash size clean
 

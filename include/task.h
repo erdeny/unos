@@ -1,0 +1,28 @@
+#ifndef TASK_H
+#define TASK_H
+
+#include <stdint.h>
+
+#define TASK_STACK_SIZE 192U
+
+typedef void (*task_fn_t)(void);
+
+typedef enum {
+	TASK_UNUSED = 0,
+	TASK_READY,
+	TASK_RUNNING,
+	TASK_BLOCKED
+} task_state_t;
+
+typedef struct {
+	uint8_t *sp;
+	task_fn_t entry;
+	task_state_t state;
+} tcb_t;
+
+uint8_t *task_init_stack(
+	uint8_t *stack,
+	task_fn_t bootstrap
+);
+
+#endif
