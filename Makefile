@@ -15,22 +15,28 @@ SOURCES = src/main.c src/kernel.c
 
 .PHONY: all flash size clean
 
-all: build/main.hex
+all: build/unos.hex
 
-build/main.elf: $(SOURCES) include/kernel.h | build_folder
+build/unos.elf: $(SOURCES) $(INCLUDE) | build_folder
 	$(CC) $(CFLAGS) $(SOURCES) $(LDFLAGS) -o $@
 
-build/main.hex: build/main.elf
+build/unos.hex: build/unos.elf
 	$(OBJCOPY) -O ihex -R .eeprom $< $@
 
 build_folder:
 	mkdir -p build
 
-flash: build/main.hex
+flash: build/unos.hex
 	$(AVRDUDE) -p $(MCU) -c arduino -P $(PORT) -b $(BAUD) -D -U flash:w:$<:i
 
-size: build/main.elf
+size: build/unos.elf
 	$(AVRSIZE) -C --mcu=$(MCU) $<
+
+disassemble: build/unos.elf
+	avr-objdump -d $< > build/unos.lst
+
+assembly: | build_folder
+	$(CC) $(CFLAGS) -S src/$(FILE).c -o build/$(FILE).s
 
 clean:
 	rm -rf build/*
