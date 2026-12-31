@@ -18,6 +18,7 @@ typedef struct {
 	uint8_t *sp;
 	task_fn_t entry;
 	task_state_t state;
+	uint32_t wake_tick;
 } tcb_t;
 
 uint8_t *task_init_stack(

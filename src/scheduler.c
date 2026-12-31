@@ -1,6 +1,8 @@
 #include "scheduler.h"
 #include "context.h"
 #include "task.h"
+#include "timer.h"
+#include <stdint.h>
 
 #define NO_TASK 255
 
@@ -19,7 +21,24 @@ static void task_bootstrap(void) {
 	}
 }
 
+static void wake_sleeping_tasks(void) {
+	uint32_t now = millis();
+
+	for (uint8_t i = 0; i < MAX_TASKS; i++) {
+
+		if (tasks[i].state == TASK_BLOCKED) {
+
+			// wake tick max -> 2,147,483,647 (0x7FFFFFFF)
+			if ((int32_t)(now - tasks[i].wake_tick) >= 0) {
+				tasks[i].state = TASK_READY;
+			}
+		}
+	}
+}
+
 static uint8_t find_next_ready_task(void) {
+
+	wake_sleeping_tasks();
 
 	// round-robin
 
@@ -119,4 +138,22 @@ void yield(void) {
 	current_task = next;
 
 	context_switch(&tasks[old].sp, tasks[next].sp);
+}
+
+void task_sleep(uint32_t duration) {
+	if (current_task == NO_TASK)
+		return;
+
+	if (duration == 0) {
+		yield();
+		return;
+	}
+
+	if (duration > TASK_SLEEP_MAX_MS)
+		duration = TASK_SLEEP_MAX_MS;
+
+	tasks[current_task].wake_tick = millis() + duration;
+	tasks[current_task].state = TASK_BLOCKED;
+
+	yield();
 }

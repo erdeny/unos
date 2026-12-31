@@ -20,6 +20,7 @@ uint8_t *task_init_stack(uint8_t *stack, task_fn_t bootstrap) {
 
 	sp = stack_push(sp, INITIAL_SREG);
 
+	// alternative: sp -= 31U; if array is zero-initialized
 	for (uint8_t i = 1U; i < 32U; i++) {
 		sp = stack_push(sp, 0U);
 	}
