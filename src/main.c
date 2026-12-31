@@ -1,5 +1,6 @@
 #include "scheduler.h"
 #include "timer.h"
+#include "uart.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -24,6 +25,9 @@ int main(void) {
 
 	scheduler_init();
 	timer_init();
+	uart_init();
+
+	uart_puts("unos\r\n");
 
 	scheduler_add_task(task_led1);
 	scheduler_add_task(task_led2);
