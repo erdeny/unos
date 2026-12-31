@@ -2,7 +2,10 @@
 #include "context.h"
 #include "task.h"
 #include "timer.h"
+#include <avr/interrupt.h>
+#include <avr/sleep.h>
 #include <stdint.h>
+#include <util/atomic.h>
 
 #define NO_TASK 255
 
@@ -94,11 +97,17 @@ uint8_t scheduler_add_task(task_fn_t entry) {
 }
 
 void scheduler_start() {
+	cli();
 	uint8_t first = find_next_ready_task();
 
 	if (first == NO_TASK) {
+		sleep_enable();
+		sei();
+		sleep_cpu();
+		sleep_disable();
 		return;
 	}
+	sei();
 
 	current_task = first;
 	tasks[first].state = TASK_RUNNING;

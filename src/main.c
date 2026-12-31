@@ -3,6 +3,7 @@
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
+#include <avr/sleep.h>
 
 void task_led1(void) {
 	for (;;) {
@@ -27,6 +28,7 @@ int main(void) {
 	scheduler_add_task(task_led1);
 	scheduler_add_task(task_led2);
 
+	set_sleep_mode(SLEEP_MODE_IDLE);
 	sei();
 
 	for (;;) {
