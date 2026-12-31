@@ -21,9 +21,7 @@ typedef struct {
 	uint32_t wake_tick;
 } tcb_t;
 
-uint8_t *task_init_stack(
-	uint8_t *stack,
-	task_fn_t bootstrap
-);
+uint8_t *task_init_stack(uint8_t *stack, task_fn_t bootstrap);
+uint16_t task_measure_stack(uint8_t *stack);
 
 #endif

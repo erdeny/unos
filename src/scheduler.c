@@ -63,6 +63,13 @@ static uint8_t find_next_ready_task(void) {
 	return NO_TASK;
 }
 
+uint16_t task_stack_usage(uint8_t task_id) {
+	if (task_id >= MAX_TASKS)
+		return 0;
+
+	return task_measure_stack(task_stacks[task_id]);
+}
+
 void scheduler_init(void) {
 	current_task = NO_TASK;
 
