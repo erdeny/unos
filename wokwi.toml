@@ -1,4 +1,0 @@
-[wokwi]
-version = 1
-firmware = 'build/unos.hex'
-elf = 'build/unos.elf'
