@@ -4,6 +4,8 @@
 
 #define INITIAL_SREG 0x80U
 #define STACK_PATTERN 0xAAU
+#define STACK_GUARD_SIZE 4U
+#define STACK_GUARD_PATTERN 0xA5U
 
 static uint8_t *stack_push(uint8_t *sp, uint8_t value) {
 	*sp = value;
@@ -12,6 +14,7 @@ static uint8_t *stack_push(uint8_t *sp, uint8_t value) {
 
 uint8_t *task_init_stack(uint8_t *stack, task_fn_t bootstrap) {
 	memset(stack, STACK_PATTERN, TASK_STACK_SIZE);
+	memset(stack, STACK_GUARD_PATTERN, STACK_GUARD_SIZE);
 
 	uint8_t *sp = &stack[TASK_STACK_SIZE - 1U];
 
@@ -32,9 +35,21 @@ uint8_t *task_init_stack(uint8_t *stack, task_fn_t bootstrap) {
 }
 
 uint16_t task_measure_stack(uint8_t *stack) {
-	uint16_t untouched = 0;
-	while (untouched < TASK_STACK_SIZE && stack[untouched] == STACK_PATTERN)
+	uint16_t untouched = STACK_GUARD_SIZE;
+
+	while (untouched < TASK_STACK_SIZE && stack[untouched] == STACK_PATTERN) {
 		untouched++;
+	}
 
 	return TASK_STACK_SIZE - untouched;
+}
+
+uint8_t task_stack_guard_ok(uint8_t *stack) {
+	for (uint8_t i = 0; i < STACK_GUARD_SIZE; i++) {
+		if (stack[i] != STACK_GUARD_PATTERN) {
+			return 0;
+		}
+	}
+	
+	return 1;
 }
