@@ -36,6 +36,6 @@ int main(void) {
 	sei();
 
 	for (;;) {
-		scheduler_start(); // TODO: cpu sleep
+		scheduler_start();
 	}
 }

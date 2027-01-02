@@ -23,5 +23,6 @@ typedef struct {
 
 uint8_t *task_init_stack(uint8_t *stack, task_fn_t bootstrap);
 uint16_t task_measure_stack(uint8_t *stack);
+uint8_t task_stack_guard_ok(uint8_t *stack);
 
 #endif
